@@ -1,0 +1,19 @@
+version: '3'
+services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - SECRET_KEY=lanzhou_jinkong_ar_2026_secret_prod
+      # 默认用 SQLite（持久化到挂载卷），无需配置 MySQL
+      # 如需改用 MySQL，取消下一行注释并填好连接串：
+      # - DATABASE_URL=mysql+pymysql://ar_user:密码@db:3306/ar_db?charset=utf8mb4
+      - DATABASE_URL=sqlite:////data/ar_system_v2.db
+    volumes:
+      - ar_data:/data
+    restart: always
+
+volumes:
+  ar_data:
