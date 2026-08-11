@@ -1,4 +1,4 @@
-FROM python:3.13-slim
+FROM python:3.11-slim
 
 WORKDIR /app
 
@@ -14,11 +14,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # 复制项目文件
 COPY . .
 
-# 初始化数据库
-RUN python -c "from app import app, db, init_db; init_db()"
-
 # 暴露端口
 EXPOSE 5000
 
-# 启动命令
+# 启动命令（数据库在运行时通过DATABASE_URL环境变量初始化）
 CMD ["gunicorn", "wsgi:app", "--bind", "0.0.0.0:5000", "--workers", "2", "--timeout", "120"]
