@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}使用说明 - 兰州金控应收账款统计系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h4><i class="fas fa-question-circle"></i> 使用说明</h4>
+</div>
+
+<div class="card-panel">
+    <h5><i class="fas fa-info-circle text-primary"></i> 系统简介</h5>
+    <p>本系统是兰州金控应收账款统计管理平台，支持<strong>多人远程协作</strong>、<strong>月报提交审批流程</strong>，覆盖应收账款全生命周期管理。各投资主体按月填报数据，管理员审批后自动汇总。</p>
+</div>
+
+<div class="card-panel">
+    <h5><i class="fas fa-users text-primary"></i> 账号体系</h5>
+    <table class="table table-bordered">
+        <thead class="table-primary"><tr><th>用户名</th><th>密码</th><th>权限</th></tr></thead>
+        <tbody>
+            <tr><td>管理员</td><td>123456</td><td>查看所有投资主体数据，审批提交，用户管理，操作日志</td></tr>
+            <tr><td>金控公司</td><td>123456</td><td>仅查看/录入金控公司数据</td></tr>
+            <tr><td>资管公司</td><td>123456</td><td>仅查看/录入资管公司数据</td></tr>
+            <tr><td>基金公司</td><td>123456</td><td>仅查看/录入基金公司数据</td></tr>
+            <tr><td>担保公司</td><td>123456</td><td>仅查看/录入担保公司数据</td></tr>
+            <tr><td>数产公司</td><td>123456</td><td>仅查看/录入数产公司数据</td></tr>
+            <tr><td>财控供应链公司</td><td>123456</td><td>仅查看/录入财控供应链公司数据</td></tr>
+            <tr><td>北京兰州宾馆</td><td>123456</td><td>仅查看/录入北京兰州宾馆数据</td></tr>
+        </tbody>
+    </table>
+    <p class="text-muted">建议首次登录后及时修改密码。</p>
+</div>
+
+<div class="card-panel">
+    <h5><i class="fas fa-calendar-alt text-primary"></i> 月报机制</h5>
+    <ul>
+        <li><strong>登录选月份：</strong>登录时选择填报月份，所有数据按月隔离，不同月份数据互不干扰</li>
+        <li><strong>月份切换：</strong>导航栏右侧有月份切换器，可随时切换查看不同月份数据</li>
+        <li><strong>月报总览（管理员）：</strong>查看所有投资主体在当前月份的填报状态、提交时间、审批状态</li>
+        <li><strong>月报状态：</strong>未开始 → 填报中 → 待审批 → 已审批 / 已驳回</li>
+    </ul>
+</div>
+
+<div class="card-panel">
+    <h5><i class="fas fa-list-ol text-primary"></i> 操作流程</h5>
+    <div class="workflow-steps">
+        <div class="workflow-step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+                <h6>登录并选择月份</h6>
+                <p>输入用户名、密码，选择<strong>填报月份</strong>（如2026年08月）。登录后可在导航栏切换月份。</p>
+            </div>
+        </div>
+        <div class="workflow-step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+                <h6>录入数据</h6>
+                <p>进入「应收明细」页面，点击「新增」按钮，填写合同编号、客户单位、金额等信息。新增的记录为<strong>草稿</strong>状态，自动归属当前月份。</p>
+            </div>
+        </div>
+        <div class="workflow-step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+                <h6>提交审批</h6>
+                <p>在「应收明细」页面勾选草稿记录，点击「提交选中」或「提交全部草稿」。提交后状态变为<strong>待审批</strong>。</p>
+            </div>
+        </div>
+        <div class="workflow-step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+                <h6>管理员审批</h6>
+                <p>管理员在「提交管理」页面查看待审批记录，可<strong>通过</strong>或<strong>驳回</strong>（填写驳回原因）。通过后记录状态变为<strong>已审批</strong>。</p>
+            </div>
+        </div>
+        <div class="workflow-step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+                <h6>已审批数据生效</h6>
+                <p>只有<strong>已审批</strong>的记录才会出现在账龄分析、欠款汇总、逾期预警和仪表盘统计中。</p>
+            </div>
+        </div>
+        <div class="workflow-step">
+            <div class="step-num">5</div>
+            <div class="step-content">
+                <h6>驳回后重新提交</h6>
+                <p>被驳回的记录可在「提交管理」页面查看驳回原因，修改后点击「重新提交」。</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card-panel">
+    <h5><i class="fas fa-chart-bar text-primary"></i> 功能模块</h5>
+    <ul>
+        <li><strong>仪表盘：</strong>核心指标卡片、账龄分布图、预警等级分布、投资主体对比</li>
+        <li><strong>应收明细：</strong>数据录入、编辑、删除、提交、筛选（按状态/投资主体）</li>
+        <li><strong>账龄分析：</strong>7个账龄区间统计、投资主体×账龄交叉分析、图表</li>
+        <li><strong>欠款汇总：</strong>按客户、投资类型、风险分类、投资主体四个维度汇总</li>
+        <li><strong>逾期预警：</strong>四级预警（红/橙/黄/蓝）+ 正常，逾期明细列表</li>
+        <li><strong>客户信息：</strong>客户单位基础信息维护</li>
+        <li><strong>提交管理：</strong>提交→审批→生效全流程管理</li>
+        <li><strong>月报总览（管理员）：</strong>查看各投资主体月报填报状态，一目了然</li>
+        <li><strong>用户管理（管理员）：</strong>新增/编辑/删除用户，重置密码</li>
+        <li><strong>操作日志（管理员）：</strong>查看所有操作记录</li>
+    </ul>
+</div>
+
+<div class="card-panel">
+    <h5><i class="fas fa-calculator text-primary"></i> 自动计算字段</h5>
+    <ul>
+        <li><strong>合计应收未收</strong> = 应收未收收入 + 正常利息 + 罚息</li>
+        <li><strong>未记账金额</strong> = 合计应收未收 - 已记账金额</li>
+        <li><strong>账龄分类：</strong>未逾期 / 30天以内 / 31-60天 / 61-90天 / 91-180天 / 181-365天 / 365天以上</li>
+        <li><strong>预警等级：</strong>正常 / 蓝色预警(1-30天) / 黄色预警(31-90天) / 橙色预警(91-180天) / 红色预警(180天以上)</li>
+    </ul>
+</div>
+
+{% if user.role == 'admin' %}
+<div class="card-panel">
+    <h5><i class="fas fa-user-shield text-primary"></i> 管理员功能</h5>
+    <ul>
+        <li><strong>用户管理：</strong>可新增用户、设置角色和投资主体、重置密码、禁用/启用用户</li>
+        <li><strong>批量审批：</strong>在提交管理页面可一键全部通过或勾选批量通过</li>
+        <li><strong>撤销审批：</strong>已审批的记录可撤销，退回草稿状态</li>
+        <li><strong>操作日志：</strong>查看所有用户的操作记录，包括登录、新增、编辑、删除、提交、审批等</li>
+        <li><strong>跨主体查看：</strong>可筛选查看任意投资主体的数据</li>
+    </ul>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}账龄分析 - 兰州金控应收账款统计系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h4><i class="fas fa-hourglass-half"></i> 账龄分析</h4>
+    <span class="text-muted">仅统计已审批数据</span>
+</div>
+
+<!-- 账龄统计表 -->
+<div class="card-panel">
+    <div class="panel-title"><i class="fas fa-table"></i> 账龄分布统计</div>
+    <table class="table table-bordered table-hover" style="width:100%">
+        <thead class="table-primary">
+            <tr>
+                <th>账龄区间</th>
+                <th>笔数</th>
+                <th>应收未收收入</th>
+                <th>正常利息</th>
+                <th>罚息</th>
+                <th>合计应收</th>
+                <th>已记账</th>
+                <th>未记账</th>
+                <th>占比</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% set total_all = namespace(val=0) %}
+            {% for cat in aging_categories %}
+            {% set total_all.val = total_all.val + aging_data[cat].total %}
+            {% endfor %}
+            {% for cat in aging_categories %}
+            <tr>
+                <td><span class="aging-badge aging-{{ cat }}">{{ cat }}</span></td>
+                <td>{{ aging_data[cat].count }}</td>
+                <td class="text-end">{{ aging_data[cat].amount | format_money }}</td>
+                <td class="text-end">{{ aging_data[cat].interest | format_money }}</td>
+                <td class="text-end">{{ aging_data[cat].penalty | format_money }}</td>
+                <td class="text-end fw-bold">{{ aging_data[cat].total | format_money }}</td>
+                <td class="text-end">{{ aging_data[cat].confirmed | format_money }}</td>
+                <td class="text-end">{{ aging_data[cat].unconfirmed | format_money }}</td>
+                <td class="text-end">
+                    {% if total_all.val > 0 %}{{ (aging_data[cat].total / total_all.val * 100) | round(2) }}%{% else %}0%{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot class="table-light fw-bold">
+            <tr>
+                <td>合计</td>
+                <td>{{ aging_categories | sum_overdue(aging_data, 'count') }}</td>
+                <td class="text-end">{{ aging_categories | sum_overdue(aging_data, 'amount') | format_money }}</td>
+                <td class="text-end">{{ aging_categories | sum_overdue(aging_data, 'interest') | format_money }}</td>
+                <td class="text-end">{{ aging_categories | sum_overdue(aging_data, 'penalty') | format_money }}</td>
+                <td class="text-end">{{ aging_categories | sum_overdue(aging_data, 'total') | format_money }}</td>
+                <td class="text-end">{{ aging_categories | sum_overdue(aging_data, 'confirmed') | format_money }}</td>
+                <td class="text-end">{{ aging_categories | sum_overdue(aging_data, 'unconfirmed') | format_money }}</td>
+                <td class="text-end">100%</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<!-- 图表 -->
+<div class="row g-3 mt-1">
+    <div class="col-lg-8">
+        <div class="card-panel">
+            <div class="panel-title"><i class="fas fa-chart-bar"></i> 账龄分布图</div>
+            <canvas id="agingBarChart" height="80"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card-panel">
+            <div class="panel-title"><i class="fas fa-chart-pie"></i> 账龄占比</div>
+            <canvas id="agingPieChart" height="80"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- 交叉分析 -->
+{% if user.role == 'admin' %}
+<div class="card-panel mt-3">
+    <div class="panel-title"><i class="fas fa-th"></i> 投资主体 × 账龄 交叉分析</div>
+    <table class="table table-bordered table-hover table-sm" style="width:100%">
+        <thead class="table-primary">
+            <tr>
+                <th>投资主体</th>
+                {% for cat in aging_categories %}<th class="text-end">{{ cat }}</th>{% endfor %}
+                <th class="text-end">合计</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entity, cats in cross_data.items() %}
+            {% set ns = namespace(total=0) %}
+            <tr>
+                <td class="fw-bold">{{ entity }}</td>
+                {% for cat in aging_categories %}
+                {% set ns.total = ns.total + cats[cat] %}
+                <td class="text-end">{{ cats[cat] | format_money }}</td>
+                {% endfor %}
+                <td class="text-end fw-bold text-primary">{{ ns.total | format_money }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot class="table-light fw-bold">
+            <tr>
+                <td>合计</td>
+                {% for cat in aging_categories %}
+                {% set ns2 = namespace(total=0) %}
+                {% for entity in cross_data %}{% set ns2.total = ns2.total + cross_data[entity][cat] %}{% endfor %}
+                <td class="text-end">{{ ns2.total | format_money }}</td>
+                {% endfor %}
+                <td class="text-end"></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var agingData = {{ aging_data | tojson }};
+var categories = {{ aging_categories | tojson }};
+var colors = ['#28a745','#17a2b8','#ffc107','#fd7e14','#dc3545','#6f42c1','#343a40'];
+
+new Chart(document.getElementById('agingBarChart'), {
+    type: 'bar',
+    data: {
+        labels: categories,
+        datasets: [{
+            label: '合计应收',
+            data: categories.map(function(c) { return agingData[c].total; }),
+            backgroundColor: colors,
+            borderRadius: 6,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { callback: function(v) { return (v/10000).toFixed(1) + '万'; } } } }
+    }
+});
+
+new Chart(document.getElementById('agingPieChart'), {
+    type: 'pie',
+    data: {
+        labels: categories,
+        datasets: [{
+            data: categories.map(function(c) { return agingData[c].total; }),
+            backgroundColor: colors,
+            borderWidth: 2, borderColor: '#fff'
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'right' } } }
+});
+</script>
+{% endblock %}

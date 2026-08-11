@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}月报总览 - 兰州金控应收账款统计系统{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="fas fa-calendar-check"></i> 月报总览 - {{ current_month[:4] }}年{{ current_month[5:] }}月</h3>
+    <span class="text-muted">共 {{ report_list|length }} 个投资主体</span>
+</div>
+
+<!-- 状态概览卡片 -->
+<div class="row mb-4">
+    <div class="col-md-2">
+        <div class="card stat-card border-success">
+            <div class="card-body text-center">
+                <div class="stat-number text-success">{{ status_counts.get('approved', 0) }}</div>
+                <div class="stat-label">已审批</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stat-card border-warning">
+            <div class="card-body text-center">
+                <div class="stat-number text-warning">{{ status_counts.get('submitted', 0) }}</div>
+                <div class="stat-label">待审批</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stat-card border-info">
+            <div class="card-body text-center">
+                <div class="stat-number text-info">{{ status_counts.get('drafting', 0) }}</div>
+                <div class="stat-label">填报中</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stat-card border-danger">
+            <div class="card-body text-center">
+                <div class="stat-number text-danger">{{ status_counts.get('rejected', 0) }}</div>
+                <div class="stat-label">已驳回</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stat-card border-secondary">
+            <div class="card-body text-center">
+                <div class="stat-number text-secondary">{{ status_counts.get('not_started', 0) }}</div>
+                <div class="stat-label">未开始</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stat-card border-primary">
+            <div class="card-body text-center">
+                <div class="stat-number text-primary">
+                    {{ report_list|sum(attribute='record_count') }}
+                </div>
+                <div class="stat-label">总记录数</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 月报列表 -->
+<div class="card">
+    <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="fas fa-list"></i> 各投资主体月报状态</h5>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 5%;">序号</th>
+                    <th style="width: 20%;">投资主体</th>
+                    <th style="width: 12%;">状态</th>
+                    <th style="width: 10%;" class="text-end">记录数</th>
+                    <th style="width: 15%;" class="text-end">应收总额</th>
+                    <th style="width: 15%;">提交时间</th>
+                    <th style="width: 15%;">审批时间</th>
+                    <th style="width: 8%;">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in report_list %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><strong>{{ r.entity }}</strong></td>
+                    <td>
+                        {% if r.status == 'approved' %}
+                        <span class="badge bg-success">已审批</span>
+                        {% elif r.status == 'submitted' %}
+                        <span class="badge bg-warning text-dark">待审批</span>
+                        {% elif r.status == 'drafting' %}
+                        <span class="badge bg-info">填报中</span>
+                        {% elif r.status == 'rejected' %}
+                        <span class="badge bg-danger" data-bs-toggle="tooltip" title="{{ r.reject_reason }}">已驳回</span>
+                        {% else %}
+                        <span class="badge bg-secondary">未开始</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">{{ r.record_count }}</td>
+                    <td class="text-end">{{ r.total_amount|format_money }}</td>
+                    <td>{{ r.submitted_at or '-' }}</td>
+                    <td>{{ r.approved_at or '-' }}</td>
+                    <td>
+                        <a href="{{ url_for('receivables', entity=r.entity) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot class="table-light">
+                <tr>
+                    <th colspan="3" class="text-end">合计</th>
+                    <th class="text-end">{{ report_list|sum(attribute='record_count') }}</th>
+                    <th class="text-end">{{ report_list|sum(attribute='total_amount')|format_money }}</th>
+                    <th colspan="3"></th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- 操作提示 -->
+<div class="alert alert-info mt-3">
+    <i class="fas fa-info-circle"></i>
+    <strong>说明：</strong>
+    <ul class="mb-0 mt-1">
+        <li>「填报中」= 该主体已开始录入数据但尚未提交</li>
+        <li>「待审批」= 该主体已提交月报，等待管理员审批</li>
+        <li>「已审批」= 月报已通过审批，数据已汇入汇总报表</li>
+        <li>「已驳回」= 月报被驳回，鼠标悬停可查看驳回原因</li>
+        <li>「未开始」= 该主体尚未开始填报本月数据</li>
+        <li>点击「查看」按钮可跳转到该主体的应收明细页面</li>
+    </ul>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 启用tooltip
+var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl);
+});
+</script>
+{% endblock %}

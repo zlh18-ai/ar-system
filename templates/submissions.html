@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% block title %}提交管理 - 兰州金控应收账款统计系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h4><i class="fas fa-paper-plane"></i> 提交管理 <span class="badge bg-primary">{{ current_month[:4] }}.{{ current_month[5:] }}月报</span></h4>
+    <span class="text-muted">
+        {% if user.role == 'admin' %}
+        审批各投资主体提交的应收账款数据
+        {% else %}
+        查看提交状态和审批结果
+        {% endif %}
+    </span>
+</div>
+
+<!-- 待审批 -->
+<div class="card-panel">
+    <div class="panel-title d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-inbox text-warning"></i> 待审批 ({{ pending|length }})</span>
+        {% if user.role == 'admin' and pending|length > 0 %}
+        <div>
+            <button class="btn btn-success btn-sm" id="btnApproveAll">
+                <i class="fas fa-check-double"></i> 全部通过
+            </button>
+            <button class="btn btn-outline-success btn-sm" id="btnApproveSelected">
+                <i class="fas fa-check"></i> 批量通过选中
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if pending|length > 0 %}
+    <table class="table table-hover table-sm" style="width:100%">
+        <thead>
+            <tr>
+                {% if user.role == 'admin' %}<th><input type="checkbox" id="selectAllPending"></th>{% endif %}
+                <th>投资主体</th><th>合同编号</th><th>客户单位</th><th>投资类型</th>
+                <th>合同日期</th><th>逾期天数</th><th>应收未收</th><th>正常利息</th>
+                <th>罚息</th><th>已记账</th><th>合计应收</th><th>风险分类</th>
+                <th>提交人</th><th>提交时间</th>
+                {% if user.role == 'admin' %}<th>操作</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in pending %}
+            <tr>
+                {% if user.role == 'admin' %}<td><input type="checkbox" class="pending-checkbox" value="{{ r.id }}"></td>{% endif %}
+                <td>{{ r.entity }}</td>
+                <td>{{ r.contract_no }}</td>
+                <td>{{ r.customer_name }}</td>
+                <td>{{ r.investment_type }}</td>
+                <td>{{ r.contract_date }}</td>
+                <td class="text-end">{{ r.overdue_days }}</td>
+                <td class="text-end">{{ r.receivable_amount | format_money }}</td>
+                <td class="text-end">{{ r.normal_interest | format_money }}</td>
+                <td class="text-end">{{ r.penalty_interest | format_money }}</td>
+                <td class="text-end">{{ r.confirmed_amount | format_money }}</td>
+                <td class="text-end fw-bold">{{ r.total_receivable | format_money }}</td>
+                <td>{{ r.risk_category }}</td>
+                <td>{{ r.created_by }}</td>
+                <td>{{ r.submitted_at }}</td>
+                {% if user.role == 'admin' %}
+                <td class="text-nowrap">
+                    <button class="btn btn-sm btn-success btn-approve" data-id="{{ r.id }}"><i class="fas fa-check"></i></button>
+                    <button class="btn btn-sm btn-danger btn-reject" data-id="{{ r.id }}"><i class="fas fa-times"></i></button>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="text-center text-muted py-4"><i class="fas fa-check-circle fa-2x mb-2"></i><p>暂无待审批记录</p></div>
+    {% endif %}
+</div>
+
+<!-- 已审批 -->
+<div class="card-panel mt-3">
+    <div class="panel-title"><i class="fas fa-check-circle text-success"></i> 已审批记录 (最近50条)</div>
+    {% if approved|length > 0 %}
+    <table class="table table-hover table-sm" style="width:100%">
+        <thead>
+            <tr>
+                <th>投资主体</th><th>合同编号</th><th>客户单位</th><th>合计应收</th>
+                <th>提交人</th><th>提交时间</th><th>审批人</th><th>审批时间</th>
+                {% if user.role == 'admin' %}<th>操作</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in approved %}
+            <tr>
+                <td>{{ r.entity }}</td><td>{{ r.contract_no }}</td><td>{{ r.customer_name }}</td>
+                <td class="text-end fw-bold">{{ r.total_receivable | format_money }}</td>
+                <td>{{ r.created_by }}</td><td>{{ r.submitted_at }}</td>
+                <td>{{ r.approved_by }}</td><td>{{ r.approved_at }}</td>
+                {% if user.role == 'admin' %}
+                <td>
+                    <button class="btn btn-sm btn-outline-warning btn-revoke" data-id="{{ r.id }}" title="撤销审批">
+                        <i class="fas fa-undo"></i>
+                    </button>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="text-center text-muted py-4"><p>暂无已审批记录</p></div>
+    {% endif %}
+</div>
+
+<!-- 已驳回 -->
+<div class="card-panel mt-3">
+    <div class="panel-title"><i class="fas fa-times-circle text-danger"></i> 已驳回记录 (最近50条)</div>
+    {% if rejected|length > 0 %}
+    <table class="table table-hover table-sm" style="width:100%">
+        <thead>
+            <tr>
+                <th>投资主体</th><th>合同编号</th><th>客户单位</th><th>合计应收</th>
+                <th>驳回原因</th><th>驳回人</th><th>驳回时间</th><th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in rejected %}
+            <tr>
+                <td>{{ r.entity }}</td><td>{{ r.contract_no }}</td><td>{{ r.customer_name }}</td>
+                <td class="text-end">{{ r.total_receivable | format_money }}</td>
+                <td class="text-danger">{{ r.reject_reason or '无' }}</td>
+                <td>{{ r.approved_by }}</td><td>{{ r.approved_at }}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary btn-resubmit" data-id="{{ r.id }}">
+                        <i class="fas fa-redo"></i> 重新提交
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="text-center text-muted py-4"><p>暂无驳回记录</p></div>
+    {% endif %}
+</div>
+
+<!-- 驳回弹窗 -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title"><i class="fas fa-times-circle"></i> 驳回原因</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <input type="hidden" id="rejectId">
+                <label class="form-label">请输入驳回原因</label>
+                <textarea class="form-control" id="rejectReason" rows="3" placeholder="如：数据有误，请核对后重新提交"></textarea>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button><button type="button" class="btn btn-danger" id="btnConfirmReject">确认驳回</button></div>
+        </div>
+    </div>
+</div>
+
+<!-- 隐藏的批量提交表单 -->
+<form id="approveSelectedForm" method="POST" action="{{ url_for('submissions_approve_all') }}" style="display:none">
+    <div id="approveSelectedContainer"></div>
+</form>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#selectAllPending').on('change', function() {
+        $('.pending-checkbox').prop('checked', this.checked);
+    });
+
+    // 通过
+    $('.btn-approve').on('click', function() {
+        var id = $(this).data('id');
+        if (!confirm('确定审批通过该记录？')) return;
+        $.post('/submissions/approve/' + id, function(res) {
+            if (res.success) { alert(res.message); location.reload(); }
+            else alert(res.message);
+        });
+    });
+
+    // 驳回
+    $('.btn-reject').on('click', function() {
+        $('#rejectId').val($(this).data('id'));
+        $('#rejectReason').val('');
+        new bootstrap.Modal($('#rejectModal')).show();
+    });
+
+    $('#btnConfirmReject').on('click', function() {
+        var id = $('#rejectId').val();
+        var reason = $('#rejectReason').val();
+        $.post('/submissions/reject/' + id, { reason: reason }, function(res) {
+            if (res.success) { bootstrap.Modal.getInstance($('#rejectModal')).hide(); alert(res.message); location.reload(); }
+            else alert(res.message);
+        });
+    });
+
+    // 全部通过
+    $('#btnApproveAll').on('click', function() {
+        if (!confirm('确定全部审批通过？')) return;
+        $.post('/submissions/approve_all', function(res) {
+            if (res.success) { alert(res.message); location.reload(); }
+            else alert(res.message);
+        });
+    });
+
+    // 批量通过选中
+    $('#btnApproveSelected').on('click', function() {
+        var checked = $('.pending-checkbox:checked');
+        if (checked.length === 0) { alert('请先勾选记录'); return; }
+        if (!confirm('确定通过选中的 ' + checked.length + ' 条记录？')) return;
+        var c = $('#approveSelectedContainer');
+        c.empty();
+        checked.each(function() { c.append('<input type="hidden" name="rec_ids" value="' + $(this).val() + '">'); });
+        $('#approveSelectedForm').submit();
+    });
+
+    // 撤销审批
+    $('.btn-revoke').on('click', function() {
+        var id = $(this).data('id');
+        if (!confirm('确定撤销该记录的审批？将退回草稿状态。')) return;
+        $.post('/submissions/revoke_approved/' + id, function(res) {
+            if (res.success) { alert(res.message); location.reload(); }
+            else alert(res.message);
+        });
+    });
+
+    // 重新提交
+    $('.btn-resubmit').on('click', function() {
+        var id = $(this).data('id');
+        if (!confirm('确定重新提交该记录？')) return;
+        $.post('/submissions/resubmit/' + id, function(res) {
+            if (res.success) { alert(res.message); location.reload(); }
+            else alert(res.message);
+        });
+    });
+});
+</script>
+{% endblock %}

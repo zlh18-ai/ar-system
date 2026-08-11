@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}欠款汇总 - 兰州金控应收账款统计系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h4><i class="fas fa-layer-group"></i> 欠款汇总</h4>
+    <span class="text-muted">仅统计已审批数据</span>
+</div>
+
+<!-- 按投资主体汇总 -->
+{% if entity_list %}
+<div class="card-panel">
+    <div class="panel-title"><i class="fas fa-building"></i> 按投资主体汇总</div>
+    <table class="table table-bordered table-hover" style="width:100%">
+        <thead class="table-primary">
+            <tr><th>投资主体</th><th>笔数</th><th>应收未收</th><th>正常利息</th><th>罚息</th><th>合计应收</th><th>已记账</th><th>未记账</th><th>回款率</th></tr>
+        </thead>
+        <tbody>
+            {% for r in entity_list %}
+            <tr>
+                <td class="fw-bold">{{ r.label }}</td>
+                <td>{{ r.count }}</td>
+                <td class="text-end">{{ r.receivable_amount | format_money }}</td>
+                <td class="text-end">{{ r.normal_interest | format_money }}</td>
+                <td class="text-end">{{ r.penalty_interest | format_money }}</td>
+                <td class="text-end fw-bold text-primary">{{ r.total | format_money }}</td>
+                <td class="text-end">{{ r.confirmed | format_money }}</td>
+                <td class="text-end">{{ r.unconfirmed | format_money }}</td>
+                <td class="text-end">{% if r.total > 0 %}{{ (r.confirmed / r.total * 100) | round(2) }}%{% else %}0%{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<!-- 按客户汇总 -->
+<div class="card-panel">
+    <div class="panel-title"><i class="fas fa-users"></i> 按客户单位汇总</div>
+    <table id="customerTable" class="table table-bordered table-hover" style="width:100%">
+        <thead class="table-primary">
+            <tr><th>客户单位</th><th>笔数</th><th>应收未收</th><th>正常利息</th><th>罚息</th><th>合计应收</th><th>已记账</th><th>未记账</th><th>回款率</th></tr>
+        </thead>
+        <tbody>
+            {% for r in customer_list %}
+            <tr>
+                <td class="fw-bold">{{ r.label }}</td>
+                <td>{{ r.count }}</td>
+                <td class="text-end">{{ r.receivable_amount | format_money }}</td>
+                <td class="text-end">{{ r.normal_interest | format_money }}</td>
+                <td class="text-end">{{ r.penalty_interest | format_money }}</td>
+                <td class="text-end fw-bold text-primary">{{ r.total | format_money }}</td>
+                <td class="text-end">{{ r.confirmed | format_money }}</td>
+                <td class="text-end">{{ r.unconfirmed | format_money }}</td>
+                <td class="text-end">{% if r.total > 0 %}{{ (r.confirmed / r.total * 100) | round(2) }}%{% else %}0%{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- 按投资类型汇总 -->
+<div class="card-panel">
+    <div class="panel-title"><i class="fas fa-tags"></i> 按投资类型汇总</div>
+    <table id="typeTable" class="table table-bordered table-hover" style="width:100%">
+        <thead class="table-primary">
+            <tr><th>投资类型</th><th>笔数</th><th>应收未收</th><th>正常利息</th><th>罚息</th><th>合计应收</th><th>已记账</th><th>未记账</th><th>回款率</th></tr>
+        </thead>
+        <tbody>
+            {% for r in type_list %}
+            <tr>
+                <td class="fw-bold">{{ r.label }}</td>
+                <td>{{ r.count }}</td>
+                <td class="text-end">{{ r.receivable_amount | format_money }}</td>
+                <td class="text-end">{{ r.normal_interest | format_money }}</td>
+                <td class="text-end">{{ r.penalty_interest | format_money }}</td>
+                <td class="text-end fw-bold text-primary">{{ r.total | format_money }}</td>
+                <td class="text-end">{{ r.confirmed | format_money }}</td>
+                <td class="text-end">{{ r.unconfirmed | format_money }}</td>
+                <td class="text-end">{% if r.total > 0 %}{{ (r.confirmed / r.total * 100) | round(2) }}%{% else %}0%{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- 按风险分类汇总 -->
+<div class="card-panel">
+    <div class="panel-title"><i class="fas fa-shield-alt"></i> 按风险分类汇总</div>
+    <table id="riskTable" class="table table-bordered table-hover" style="width:100%">
+        <thead class="table-primary">
+            <tr><th>风险分类</th><th>笔数</th><th>应收未收</th><th>正常利息</th><th>罚息</th><th>合计应收</th><th>已记账</th><th>未记账</th><th>回款率</th></tr>
+        </thead>
+        <tbody>
+            {% for r in risk_list %}
+            <tr>
+                <td><span class="risk-badge risk-{{ r.label }}">{{ r.label }}</span></td>
+                <td>{{ r.count }}</td>
+                <td class="text-end">{{ r.receivable_amount | format_money }}</td>
+                <td class="text-end">{{ r.normal_interest | format_money }}</td>
+                <td class="text-end">{{ r.penalty_interest | format_money }}</td>
+                <td class="text-end fw-bold text-primary">{{ r.total | format_money }}</td>
+                <td class="text-end">{{ r.confirmed | format_money }}</td>
+                <td class="text-end">{{ r.unconfirmed | format_money }}</td>
+                <td class="text-end">{% if r.total > 0 %}{{ (r.confirmed / r.total * 100) | round(2) }}%{% else %}0%{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#customerTable').DataTable({ pageLength: 15, language: { url: '//cdn.bootcdn.net/ajax/libs/datatables/1.13.7/i18n/zh.json' }, searching: true });
+    $('#typeTable').DataTable({ pageLength: 15, language: { url: '//cdn.bootcdn.net/ajax/libs/datatables/1.13.7/i18n/zh.json' } });
+    $('#riskTable').DataTable({ pageLength: 15, language: { url: '//cdn.bootcdn.net/ajax/libs/datatables/1.13.7/i18n/zh.json' } });
+});
+</script>
+{% endblock %}

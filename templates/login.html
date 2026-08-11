@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 兰州金控应收账款统计系统</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a3a5c 0%, #2c5f8a 50%, #1a3a5c 100%);
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        .login-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            width: 440px;
+            max-width: 90vw;
+        }
+        .login-header {
+            background: linear-gradient(135deg, #1a3a5c, #2c5f8a);
+            color: white;
+            padding: 40px 30px 30px;
+            text-align: center;
+        }
+        .login-header h1 { font-size: 22px; margin-bottom: 8px; }
+        .login-header p { font-size: 14px; opacity: 0.8; }
+        .login-header .icon {
+            width: 70px; height: 70px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 32px;
+        }
+        .login-body { padding: 36px 36px 28px; }
+        .form-control {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        .form-control:focus {
+            border-color: #2c5f8a;
+            box-shadow: 0 0 0 3px rgba(44,95,138,0.1);
+        }
+        .input-group-text {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-right: none;
+            border-radius: 8px 0 0 8px;
+            padding: 12px 14px;
+            color: #6c757d;
+        }
+        .input-group .form-control { border-left: none; border-radius: 0 8px 8px 0; }
+        .btn-login {
+            background: linear-gradient(135deg, #1a3a5c, #2c5f8a);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 13px;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        .btn-login:hover { transform: translateY(-1px); box-shadow: 0 5px 20px rgba(26,58,92,0.3); }
+        .alert { border-radius: 8px; font-size: 14px; }
+        .login-footer { text-align: center; padding: 0 36px 28px; color: #999; font-size: 12px; }
+        .user-hint {
+            background: #f0f7ff;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #555;
+        }
+        .user-hint .badge { font-size: 11px; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <div class="icon"><i class="fas fa-chart-line"></i></div>
+            <h1>兰州金控应收账款统计系统</h1>
+            <p>多人协作 · 远程编辑 · 月报管理</p>
+        </div>
+        <div class="login-body">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category == 'error' else category }} py-2">
+                <i class="fas fa-exclamation-circle"></i> {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('login') }}">
+                <div class="mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        <input type="text" class="form-control" name="username" list="entityList"
+                               placeholder="选择或输入用户名" required autofocus>
+                        <datalist id="entityList">
+                            <option value="管理员">
+                            {% for entity in entities %}
+                            <option value="{{ entity }}">
+                            {% endfor %}
+                        </datalist>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        <input type="password" class="form-control" name="password"
+                               placeholder="请输入密码" required>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                        <select class="form-control" name="report_month" required>
+                            {% for month in available_months %}
+                            <option value="{{ month }}" {% if month == default_month %}selected{% endif %}>{{ month[:4] }}年{{ month[5:] }}月</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <small class="text-muted mt-1 d-block ms-1">选择本次要填报的月份</small>
+                </div>
+                <button type="submit" class="btn btn-login">
+                    <i class="fas fa-sign-in-alt"></i> 登 录
+                </button>
+            </form>
+
+            <div class="user-hint">
+                <strong>初始账号：</strong>
+                <span class="badge bg-primary">管理员</span>
+                {% for entity in entities %}
+                <span class="badge bg-secondary">{{ entity }}</span>
+                {% endfor %}
+                <br><span class="mt-1 d-inline-block">初始密码均为 <code>123456</code></span>
+            </div>
+        </div>
+        <div class="login-footer">
+            2026 兰州金控 · 应收账款统计系统
+        </div>
+    </div>
+</body>
+</html>

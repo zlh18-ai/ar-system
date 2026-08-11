@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}逾期预警 - 兰州金控应收账款统计系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h4><i class="fas fa-exclamation-triangle"></i> 逾期预警</h4>
+    <span class="text-muted">仅统计已审批数据</span>
+</div>
+
+<!-- 预警概览 -->
+<div class="row g-3 mb-3">
+    <div class="col-md-2">
+        <div class="alert-card alert-red">
+            <div class="alert-card-count">{{ alert_data['红色预警'].count }}</div>
+            <div class="alert-card-label">红色预警</div>
+            <div class="alert-card-amount">{{ alert_data['红色预警'].amount | format_money }}</div>
+            <div class="alert-card-desc">逾期180天以上</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="alert-card alert-orange">
+            <div class="alert-card-count">{{ alert_data['橙色预警'].count }}</div>
+            <div class="alert-card-label">橙色预警</div>
+            <div class="alert-card-amount">{{ alert_data['橙色预警'].amount | format_money }}</div>
+            <div class="alert-card-desc">逾期91-180天</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="alert-card alert-yellow">
+            <div class="alert-card-count">{{ alert_data['黄色预警'].count }}</div>
+            <div class="alert-card-label">黄色预警</div>
+            <div class="alert-card-amount">{{ alert_data['黄色预警'].amount | format_money }}</div>
+            <div class="alert-card-desc">逾期31-90天</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="alert-card alert-blue">
+            <div class="alert-card-count">{{ alert_data['蓝色预警'].count }}</div>
+            <div class="alert-card-label">蓝色预警</div>
+            <div class="alert-card-amount">{{ alert_data['蓝色预警'].amount | format_money }}</div>
+            <div class="alert-card-desc">逾期1-30天</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="alert-card alert-normal">
+            <div class="alert-card-count">{{ alert_data['正常'].count }}</div>
+            <div class="alert-card-label">正常</div>
+            <div class="alert-card-amount">{{ alert_data['正常'].amount | format_money }}</div>
+            <div class="alert-card-desc">未逾期</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="alert-card alert-total">
+            <div class="alert-card-count">{{ alert_data['红色预警'].count + alert_data['橙色预警'].count + alert_data['黄色预警'].count + alert_data['蓝色预警'].count }}</div>
+            <div class="alert-card-label">逾期合计</div>
+            <div class="alert-card-amount">{{ (alert_data['红色预警'].amount + alert_data['橙色预警'].amount + alert_data['黄色预警'].amount + alert_data['蓝色预警'].amount) | format_money }}</div>
+            <div class="alert-card-desc">需关注</div>
+        </div>
+    </div>
+</div>
+
+<!-- 逾期明细 -->
+<div class="card-panel">
+    <div class="panel-title"><i class="fas fa-list"></i> 逾期项目明细（按逾期天数降序）</div>
+    <table id="overdueTable" class="table table-hover table-sm" style="width:100%">
+        <thead>
+            <tr>
+                <th>投资主体</th><th>合同编号</th><th>客户单位</th><th>投资类型</th>
+                <th>合同日期</th><th>逾期天数</th><th>应收未收</th><th>正常利息</th>
+                <th>罚息</th><th>合计应收</th><th>已记账</th><th>未记账</th>
+                <th>账龄分类</th><th>预警等级</th><th>风险分类</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in overdue_records %}
+            <tr>
+                <td>{{ r.entity }}</td>
+                <td>{{ r.contract_no }}</td>
+                <td>{{ r.customer_name }}</td>
+                <td>{{ r.investment_type }}</td>
+                <td>{{ r.contract_date }}</td>
+                <td class="text-end fw-bold text-danger">{{ r.overdue_days }}</td>
+                <td class="text-end">{{ r.receivable_amount | format_money }}</td>
+                <td class="text-end">{{ r.normal_interest | format_money }}</td>
+                <td class="text-end">{{ r.penalty_interest | format_money }}</td>
+                <td class="text-end fw-bold">{{ r.total_receivable | format_money }}</td>
+                <td class="text-end">{{ r.confirmed_amount | format_money }}</td>
+                <td class="text-end">{{ r.unconfirmed_amount | format_money }}</td>
+                <td><span class="aging-badge aging-{{ r.aging_category }}">{{ r.aging_category }}</span></td>
+                <td><span class="alert-badge alert-{{ r.alert_level }}">{{ r.alert_level }}</span></td>
+                <td>{{ r.risk_category }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#overdueTable').DataTable({
+        pageLength: 25,
+        language: { url: '//cdn.bootcdn.net/ajax/libs/datatables/1.13.7/i18n/zh.json' },
+        order: [[5, 'desc']]
+    });
+});
+</script>
+{% endblock %}

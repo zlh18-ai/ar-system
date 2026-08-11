@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}客户信息 - 兰州金控应收账款统计系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h4><i class="fas fa-users"></i> 客户信息管理</h4>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
+            <i class="fas fa-plus"></i> 新增客户
+        </button>
+    </div>
+</div>
+
+<div class="card-panel">
+    <table id="customerTable" class="table table-hover" style="width:100%">
+        <thead>
+            <tr>
+                <th>投资主体</th><th>客户单位名称</th><th>客户性质</th>
+                <th>联系人</th><th>联系电话</th><th>地址</th><th>备注</th><th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in records %}
+            <tr>
+                <td>{{ r.entity }}</td>
+                <td class="fw-bold">{{ r.customer_name }}</td>
+                <td>{{ r.customer_type }}</td>
+                <td>{{ r.contact_person }}</td>
+                <td>{{ r.contact_phone }}</td>
+                <td>{{ r.address }}</td>
+                <td>{{ r.remark }}</td>
+                <td class="text-nowrap">
+                    <button class="btn btn-link btn-sm p-0 btn-edit-customer"
+                            data-id="{{ r.id }}" data-record='{{ r | tojson }}'>
+                        <i class="fas fa-edit text-primary"></i>
+                    </button>
+                    <form method="POST" action="{{ url_for('customers_delete', cust_id=r.id) }}" class="d-inline"
+                          onsubmit="return confirm('确定删除该客户？')">
+                        <button class="btn btn-link btn-sm p-0"><i class="fas fa-trash text-danger"></i></button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- 新增客户弹窗 -->
+<div class="modal fade" id="addCustomerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('customers_add') }}">
+                <div class="modal-header"><h5 class="modal-title"><i class="fas fa-user-plus"></i> 新增客户</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        {% if user.role == 'admin' %}
+                        <div class="col-12"><label class="form-label">投资主体 *</label>
+                            <select name="entity" class="form-select" required>{% for e in entities %}<option>{{ e }}</option>{% endfor %}</select>
+                        </div>
+                        {% endif %}
+                        <div class="col-12"><label class="form-label">客户单位名称 *</label><input type="text" class="form-control" name="customer_name" required></div>
+                        <div class="col-md-6"><label class="form-label">客户单位性质</label><input type="text" class="form-control" name="customer_type"></div>
+                        <div class="col-md-6"><label class="form-label">联系人</label><input type="text" class="form-control" name="contact_person"></div>
+                        <div class="col-md-6"><label class="form-label">联系电话</label><input type="text" class="form-control" name="contact_phone"></div>
+                        <div class="col-12"><label class="form-label">地址</label><input type="text" class="form-control" name="address"></div>
+                        <div class="col-12"><label class="form-label">备注</label><textarea class="form-control" name="remark" rows="2"></textarea></div>
+                    </div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button><button type="submit" class="btn btn-primary">保存</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑客户弹窗 -->
+<div class="modal fade" id="editCustomerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('customers_edit') }}">
+                <input type="hidden" name="id" id="ec_id">
+                <div class="modal-header"><h5 class="modal-title"><i class="fas fa-edit"></i> 编辑客户</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        {% if user.role == 'admin' %}
+                        <div class="col-12"><label class="form-label">投资主体</label><select name="entity" class="form-select" id="ec_entity">{% for e in entities %}<option>{{ e }}</option>{% endfor %}</select></div>
+                        {% endif %}
+                        <div class="col-12"><label class="form-label">客户单位名称</label><input type="text" class="form-control" name="customer_name" id="ec_customer_name"></div>
+                        <div class="col-md-6"><label class="form-label">客户单位性质</label><input type="text" class="form-control" name="customer_type" id="ec_customer_type"></div>
+                        <div class="col-md-6"><label class="form-label">联系人</label><input type="text" class="form-control" name="contact_person" id="ec_contact_person"></div>
+                        <div class="col-md-6"><label class="form-label">联系电话</label><input type="text" class="form-control" name="contact_phone" id="ec_contact_phone"></div>
+                        <div class="col-12"><label class="form-label">地址</label><input type="text" class="form-control" name="address" id="ec_address"></div>
+                        <div class="col-12"><label class="form-label">备注</label><textarea class="form-control" name="remark" rows="2" id="ec_remark"></textarea></div>
+                    </div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button><button type="submit" class="btn btn-primary">保存</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#customerTable').DataTable({ pageLength: 20, language: { url: '//cdn.bootcdn.net/ajax/libs/datatables/1.13.7/i18n/zh.json' } });
+
+    $('.btn-edit-customer').on('click', function() {
+        var d = $(this).data('record');
+        $('#ec_id').val(d.id); $('#ec_entity').val(d.entity);
+        $('#ec_customer_name').val(d.customer_name); $('#ec_customer_type').val(d.customer_type);
+        $('#ec_contact_person').val(d.contact_person); $('#ec_contact_phone').val(d.contact_phone);
+        $('#ec_address').val(d.address); $('#ec_remark').val(d.remark);
+        new bootstrap.Modal($('#editCustomerModal')).show();
+    });
+});
+</script>
+{% endblock %}

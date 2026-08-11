@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}用户管理 - 兰州金控应收账款统计系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h4><i class="fas fa-user-cog"></i> 用户管理</h4>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addUserModal">
+            <i class="fas fa-plus"></i> 新增用户
+        </button>
+    </div>
+</div>
+
+<div class="card-panel">
+    <table class="table table-hover" style="width:100%">
+        <thead>
+            <tr>
+                <th>ID</th><th>用户名</th><th>角色</th><th>投资主体</th>
+                <th>状态</th><th>创建时间</th><th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.id }}</td>
+                <td class="fw-bold">{{ u.username }}</td>
+                <td>
+                    {% if u.role == 'admin' %}
+                    <span class="badge bg-warning text-dark">管理员</span>
+                    {% else %}
+                    <span class="badge bg-info">投资主体</span>
+                    {% endif %}
+                </td>
+                <td>{{ u.entity_name or '—' }}</td>
+                <td>
+                    {% if u.is_active %}
+                    <span class="badge bg-success">启用</span>
+                    {% else %}
+                    <span class="badge bg-secondary">禁用</span>
+                    {% endif %}
+                </td>
+                <td>{{ u.created_at.strftime('%Y-%m-%d %H:%M') if u.created_at else '' }}</td>
+                <td class="text-nowrap">
+                    <button class="btn btn-link btn-sm p-0 btn-edit-user" data-id="{{ u.id }}"
+                            data-username="{{ u.username }}" data-role="{{ u.role }}"
+                            data-entity="{{ u.entity_name or '' }}" data-active="{{ u.is_active }}">
+                        <i class="fas fa-edit text-primary"></i>
+                    </button>
+                    {% if u.username != '管理员' and u.id != session.get('user_id') %}
+                    <form method="POST" action="{{ url_for('users_delete', user_id=u.id) }}" class="d-inline"
+                          onsubmit="return confirm('确定删除用户 {{ u.username }}？')">
+                        <button class="btn btn-link btn-sm p-0"><i class="fas fa-trash text-danger"></i></button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- 新增用户弹窗 -->
+<div class="modal fade" id="addUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('users_add') }}">
+                <div class="modal-header"><h5 class="modal-title"><i class="fas fa-user-plus"></i> 新增用户</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label">用户名 *</label><input type="text" class="form-control" name="username" required></div>
+                    <div class="mb-3"><label class="form-label">初始密码</label><input type="text" class="form-control" name="password" value="123456"></div>
+                    <div class="mb-3"><label class="form-label">角色 *</label>
+                        <select name="role" class="form-select" id="newUserRole">
+                            <option value="entity">投资主体用户</option>
+                            <option value="admin">管理员</option>
+                        </select>
+                    </div>
+                    <div class="mb-3" id="newEntityDiv"><label class="form-label">投资主体</label>
+                        <select name="entity_name" class="form-select">{% for e in entities %}<option>{{ e }}</option>{% endfor %}</select>
+                    </div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button><button type="submit" class="btn btn-primary">保存</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑用户弹窗 -->
+<div class="modal fade" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('users_edit', user_id=0) }}" id="editUserForm">
+                <div class="modal-header"><h5 class="modal-title"><i class="fas fa-edit"></i> 编辑用户</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label class="form-label">用户名</label><input type="text" class="form-control" id="eu_username" readonly></div>
+                    <div class="mb-3"><label class="form-label">角色</label>
+                        <select name="role" class="form-select" id="eu_role">
+                            <option value="entity">投资主体用户</option>
+                            <option value="admin">管理员</option>
+                        </select>
+                    </div>
+                    <div class="mb-3" id="euEntityDiv"><label class="form-label">投资主体</label>
+                        <select name="entity_name" class="form-select" id="eu_entity">{% for e in entities %}<option>{{ e }}</option>{% endfor %}</select>
+                    </div>
+                    <div class="mb-3"><label class="form-label">新密码（留空不修改）</label><input type="password" class="form-control" name="new_password" placeholder="输入新密码可重置"></div>
+                    <div class="mb-3"><div class="form-check"><input type="checkbox" class="form-check-input" name="is_active" id="eu_active" checked><label class="form-check-label" for="eu_active">启用账户</label></div></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button><button type="submit" class="btn btn-primary">保存</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // 角色切换显示/隐藏投资主体
+    $('#newUserRole').on('change', function() {
+        $('#newEntityDiv').toggle(this.value === 'entity');
+    });
+    $('#eu_role').on('change', function() {
+        $('#euEntityDiv').toggle(this.value === 'entity');
+    });
+
+    $('.btn-edit-user').on('click', function() {
+        var id = $(this).data('id');
+        $('#editUserForm').attr('action', '/users/edit/' + id);
+        $('#eu_username').val($(this).data('username'));
+        $('#eu_role').val($(this).data('role')).trigger('change');
+        $('#eu_entity').val($(this).data('entity'));
+        $('#eu_active').prop('checked', $(this).data('active'));
+        new bootstrap.Modal($('#editUserModal')).show();
+    });
+});
+</script>
+{% endblock %}
