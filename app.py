@@ -14,12 +14,15 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'lanzhou_jinkong_ar_2026_secret')
-# 支持外部数据库URL（云部署用PostgreSQL），默认用本地SQLite
+# 支持外部数据库URL（云部署用PostgreSQL/MySQL），默认用本地SQLite
 db_uri = os.environ.get('DATABASE_URL') or os.environ.get('SQLALCHEMY_DATABASE_URI')
 if db_uri:
     # Render.com的PostgreSQL URL以postgres://开头，SQLAlchemy需要postgresql://
     if db_uri.startswith('postgres://'):
         db_uri = db_uri.replace('postgres://', 'postgresql://', 1)
+    # 腾讯云CloudBase MySQL默认URL以mysql://开头，需指定pymysql驱动
+    elif db_uri.startswith('mysql://'):
+        db_uri = db_uri.replace('mysql://', 'mysql+pymysql://', 1)
     app.config['SQLALCHEMY_DATABASE_URI'] = db_uri
 else:
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ar_system_v2.db')

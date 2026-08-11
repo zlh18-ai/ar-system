@@ -1,0 +1,28 @@
+{
+  "envId": "YOUR_ENV_ID",
+  "framework": {
+    "name": "lanzhou-jinkong-ar",
+    "language": "python",
+    "installCommand": "pip install -r requirements.txt",
+    "buildCommand": "",
+    "runCommand": "gunicorn wsgi:app --bind 0.0.0.0:5000 --workers 2 --timeout 120",
+    "dockerfilePath": "Dockerfile",
+    "port": 5000
+  },
+  "runOptions": {
+    "deployType": "code",
+    "serviceName": "lanzhou-jinkong-ar",
+    "language": "python",
+    "dockerfilePath": "Dockerfile",
+    "port": 5000,
+    "cpu": 0.5,
+    "mem": 1,
+    "minNum": 0,
+    "maxNum": 10,
+    "envVariables": {
+      "FLASK_ENV": "production",
+      "SECRET_KEY": "lanzhou_jinkong_ar_2026_secret_prod",
+      "DATABASE_URL": "mysql+pymysql://user:password@host:3306/ar_db?charset=utf8mb4"
+    }
+  }
+}
